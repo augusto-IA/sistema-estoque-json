@@ -1,5 +1,4 @@
-import json
-import os
+import sqlite3
 
 
 
@@ -12,71 +11,106 @@ class Produto:
     
 class Estoque:
     def __init__(self):
-        self.lista=[]
-        try:
-            with open("estoque.json","r") as arquivo:
-                dados=json.load(arquivo)
-                self.lista=dados
-                
-        except:
-            with open ("estoque.json","w") as arquivo:
-                json.dump([],arquivo)
+        self.conexao=sqlite3.connect("estoque.db")
+        self.cursor=self.conexao.cursor()
+        self.cursor.execute("""create table if not exists estoque(
+                        id_produto int primary key,
+                        nome varchar (50),
+                        preco real,
+                        quantidade smallint)""")
+        self.conexao.commit() 
 
     def cadastrar (self,prod):
-        produto=prod.__dict__
-        id_produto=produto["id_produto"]
-        buscar_prod=self.buscar(id_produto)
-        if buscar_prod:
-            print("produto ja cadastrado")
+        produto_id=prod.id_produto
+        produto=self.buscar_id(produto_id)
+        if produto:
+            print("id_produto ja cadastrado")
+            
 
         else:
-            self.lista.append(produto)
-            with open ("estoque.json","w") as arquivo:
-                json.dump(self.lista,arquivo,indent=4)
-            
-       
+            self.cursor.execute("""insert into estoque
+                            values (?,?,?,?)""",(prod.id_produto,prod.nome,prod.preco,prod.quantidade))
+            self.conexao.commit()
 
-    def buscar(self,id_prod):           
+    def lista_produtos(self):
+        self.cursor.execute("""select * from estoque""")
+        apresentar=self.cursor.fetchall()
+        for c in apresentar:
+            print( f"""id produto: {c[0]}
+nome: {c[1]}
+preco: {c[2]}
+quantidade: {c[3]}""")
+            print()
+
+
+
+    def buscar_id(self,id_prod):           
+        
+        self.cursor.execute(f"""select * from estoque
+                            where id_produto = ? """,(id_prod,))
+        mostrar=self.cursor.fetchone()
+        return mostrar     
     
-        for item in self.lista:
-            if id_prod == item["id_produto"]:
-                return item
+    def buscar_nome(self,nome_prod):          
+        self.cursor.execute("""select * from estoque
+                            where nome like ?""",(f"%{nome_prod}%",))
+        apresentar=self.cursor.fetchall()  
+        for c in apresentar:
+            print( f"""id produto: {c[0]}
+nome: {c[1]}
+preco: {c[2]}
+quantidade: {c[3]}""")
+            print()
 
-    def atualizar(self,id_prod,novo_preco):
-        product=self.buscar(id_prod)
-        if product in self.lista:
-            product["preco"]=novo_preco
-            
-            with open ("estoque.json","w") as arquivo:
-                json.dump(self.lista,arquivo,indent=4)
+
+
+    def atualizar_preco(self,id_prod,novo_preco):
+        produto=self.buscar_id(id_prod)
+        if produto:
+            if novo_preco>0:
+                self.cursor.execute(f"""update estoque
+                                    set preco = ?
+                                    where  id_produto = ? """,(novo_preco,id_prod))
+                self.conexao.commit()
+            else:
+                print("valor invalido")
         else:
             print("produto nao cadastrado")
+            
+    def atualizar_qtd(self,id_prod,qtd):
+        produto=self.buscar_id(id_prod)
+        if produto:
+            if qtd>0:
+                self.cursor.execute(f"""update estoque
+                                    set quantidade = quantidade+?
+                                    where  id_produto = ? """,(qtd,id_prod))
+                self.conexao.commit()
+            else:
+                print("quantidade invalido")
+        else:
+            print("produto nao cadastrado")
+
         
-    
     def vender (self,id_prod,qtd):
-        
-        product=self.buscar(id_prod)
-        if product in self.lista:
-            if product["quantidade"]>=qtd:
-                product["quantidade"]-=qtd
-                with open ("estoque.json","w") as arquivo:
-                    json.dump(self.lista,arquivo,indent=4)
+        produto=self.buscar_id(id_prod)
+        if produto:
+            if produto[-1]>qtd:  
+                self.cursor.execute(f"""update estoque
+                                    set quantidade = quantidade - ?
+                                    where  id_produto = ? """,(qtd,id_prod))
+                self.conexao.commit()
             else:
                 print("estoque insuficiente")
         else:
             print("produto nao cadastrado")
+           
+    
 
     def deletar(self,id_prod):
-        nova_lista=[]
-        for item in self.lista:
-            if item["id_produto"]!=id_prod:
-                nova_lista.append(item)
-        self.lista=nova_lista
-        
-        with open ("estoque.json","w") as arquivo:
-            json.dump(self.lista,arquivo,indent=4)
+        produto=self.buscar_id(id_prod)
+        if produto:
+            self.cursor.execute("""delete from estoque
+                                where id_produto = ? """,(id_prod,))
+            self.conexao.commit()
+    
 
-
-p1=Produto(5,"feijao",6.99,58)
-stock=Estoque()
-stock.cadastrar(p1)

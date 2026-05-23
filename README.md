@@ -1,21 +1,60 @@
-# sistema-estoque-json
-Mini sistema de estoque desenvolvido em Python com Programação Orientada a Objetos e persistência em JSON para fins de aprendizado.
+# Sistema de Estoque com Python + SQLite
 
-Projeto CRUD de estoque desenvolvido em Python utilizando:
+Projeto de estudo desenvolvido para praticar:
 
-- Programação Orientada a Objetos
-- Persistência com JSON
-- CRUD completo
-- Controle de estoque
-- Validação de ID duplicado
+- Python orientado a objetos (POO)
+- CRUD
+- SQLite
+- Validações de entrada
+- Regras de negócio
+- Organização de projeto em módulos
 
 ## Funcionalidades
-- Cadastrar produto
-- Buscar produto
-- Atualizar preço
-- Vender produto
-- Deletar produto
 
-## Tecnologias
+✅ Cadastrar produto  
+✅ Listar produtos  
+✅ Buscar produto por ID  
+✅ Buscar produto por nome  
+✅ Atualizar preço  
+✅ Atualizar quantidade do estoque  
+✅ Realizar venda  
+✅ Deletar produto  
+✅ Persistência de dados com SQLite
+
+## Tecnologias utilizadas
+
 - Python
-- JSON
+- SQLite3
+
+## Estrutura do projeto
+
+```txt
+main.py         -> menu principal
+modals.py       -> regras de negócio
+validation.py   -> validações de entrada
+estoque.db      -> banco de dados SQLite
+```
+
+## Como executar
+
+Clone o repositório:
+
+```bash
+git clone URL_DO_REPOSITORIO
+```
+
+Entre na pasta:
+
+```bash
+cd sistema-estoque-json
+```
+
+Execute:
+
+```bash
+python main.py
+```
+
+## Objetivo
+
+Projeto criado com foco em aprendizado de backend e prática de CRUD utilizando banco de dados relacional.
